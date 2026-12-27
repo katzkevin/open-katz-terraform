@@ -9,7 +9,7 @@ Vercel environments. The caller supplies the project-specific permissions.
 
 ```hcl
 module "vercel_runtime" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-oidc-runtime-role?ref=v0.5.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-oidc-runtime-role?ref=v0.6.0"
 
   role_name            = "example-dev-vercel-runtime"
   vercel_team_slug     = "example-team"

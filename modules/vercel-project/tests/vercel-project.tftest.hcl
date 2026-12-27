@@ -48,3 +48,16 @@ run "ssm_handoff_publishes_the_project_id" {
     error_message = "ssm_project_id_path must report the parameter the deploy job reads."
   }
 }
+
+run "system_env_exposure_can_be_enabled" {
+  command = plan
+
+  variables {
+    automatically_expose_system_environment_variables = true
+  }
+
+  assert {
+    condition     = vercel_project.this.automatically_expose_system_environment_variables == true
+    error_message = "Callers must be able to expose VERCEL_REGION and the other system env vars."
+  }
+}

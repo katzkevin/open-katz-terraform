@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "auth_secret" {
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.5.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.6.0"
 
   project_name      = "myproj-dev"
   production_branch = "dev"
@@ -91,6 +91,10 @@ before every deploy stops deploying entirely.
 - `git_comments = null` leaves Vercel defaults alone. Set both nested values
   to `false` to suppress Vercel commit and pull-request comments while keeping
   GitHub deployment/status behavior unchanged.
+- `automatically_expose_system_environment_variables = null` (the default)
+  leaves the project setting unmanaged. Set `true` when runtime code reads
+  Vercel system env vars such as `VERCEL_REGION`; Vercel does not inject them
+  while the setting is off.
 - When adopting `aws_ssm_parameter.vercel_project_id` from an inline
   `aws_ssm_parameter` without `count`, add this block to the calling root.
 

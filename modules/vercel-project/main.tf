@@ -43,6 +43,10 @@ resource "vercel_project" "this" {
   # — the error only surfaces at apply, when the provider calls the API.)
   protection_bypass_for_automation = var.protection_bypass_for_automation ? true : null
 
+  # null leaves the project's existing setting unmanaged, so callers that do
+  # not set this input see no plan change.
+  automatically_expose_system_environment_variables = var.automatically_expose_system_environment_variables
+
   lifecycle {
     # The repo link is established once; re-linking on every apply churns.
     ignore_changes = [git_repository]

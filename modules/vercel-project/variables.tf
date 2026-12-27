@@ -64,6 +64,12 @@ variable "protection_bypass_for_automation" {
   default     = true
 }
 
+variable "automatically_expose_system_environment_variables" {
+  description = "Expose Vercel system env vars (VERCEL_REGION, VERCEL_ENV, VERCEL_URL, ...) to builds and functions. null leaves the project setting unmanaged."
+  type        = bool
+  default     = null
+}
+
 variable "custom_domains" {
   description = "Custom domains attached to the Vercel project"
   type        = set(string)
