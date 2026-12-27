@@ -22,7 +22,7 @@ drift from the secret half of the same credential.
 
 ```hcl
 module "codex_user" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.6.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.8.2"
 
   user_name   = "myproj-dev-codex-user"
   path        = "/myproj/dev/"
@@ -61,14 +61,14 @@ this module with `vercel-project`:
 
 ```hcl
 module "runtime_user" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.6.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.8.2"
 
   user_name   = "myproj-dev-runtime"
   policy_json = jsonencode(local.runtime_policy)
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.6.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.8.2"
 
   # ...project inputs...
   sensitive_env_vars = {
@@ -96,6 +96,10 @@ Migrate in stages: add the encrypted bundle while keeping the split parameters,
 switch and verify the consumer, then remove the legacy inputs during the
 authorized cleanup. Removing either legacy input schedules its managed SSM
 parameter for destruction.
+
+Set `access_key_status = "Inactive"` to disable the managed key while retaining
+the IAM user, access key, policies, and any SSM parameters. The default is
+`"Active"` for existing callers.
 
 ## Notes
 

@@ -57,6 +57,18 @@ variable "attach_policy" {
   default     = true
 }
 
+variable "access_key_status" {
+  description = "Access key status; set Inactive to disable credentials while preserving the user and key"
+  type        = string
+  default     = "Active"
+  nullable    = false
+
+  validation {
+    condition     = contains(["Active", "Inactive"], var.access_key_status)
+    error_message = "access_key_status must be Active or Inactive."
+  }
+}
+
 variable "credentials_ssm_parameter" {
   description = "SSM SecureString parameter receiving one AWS credential_process-compatible JSON bundle (null to skip publishing)"
   type = object({

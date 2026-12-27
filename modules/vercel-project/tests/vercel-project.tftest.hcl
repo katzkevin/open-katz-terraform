@@ -61,3 +61,33 @@ run "system_env_exposure_can_be_enabled" {
     error_message = "Callers must be able to expose VERCEL_REGION and the other system env vars."
   }
 }
+
+run "git_link_is_preserved_by_default" {
+  command = plan
+  assert {
+    condition     = vercel_project.this.git_repository.repo == "example-owner/example" && vercel_project.this.git_repository.production_branch == "dev"
+    error_message = "Existing callers must retain their GitHub repository and branch configuration."
+  }
+}
+
+run "cli_only_project_has_no_git_link" {
+  command = plan
+  variables {
+    connect_git_repository = false
+  }
+  assert {
+    condition     = vercel_project.this.git_repository == null
+    error_message = "CLI-only project creation must not ask Vercel to authorize a GitHub repository."
+  }
+}
+
+run "node_runtime_can_be_pinned" {
+  command = plan
+  variables {
+    node_version = "22.x"
+  }
+  assert {
+    condition     = vercel_project.this.node_version == "22.x"
+    error_message = "The Vercel runtime must use the caller's pinned Node version."
+  }
+}

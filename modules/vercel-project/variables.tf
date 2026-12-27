@@ -105,3 +105,15 @@ variable "project_id_ssm_parameter_description" {
   type        = string
   default     = null
 }
+
+variable "connect_git_repository" {
+  description = "Link the project to GitHub at creation. Disable for CLI-only deployments that do not use Vercel Git integration. Existing links are ignored by lifecycle and are not removed."
+  type        = bool
+  default     = true
+}
+
+variable "node_version" {
+  description = "Node.js runtime version for the project. Null preserves the provider default for existing callers."
+  type        = string
+  default     = null
+}

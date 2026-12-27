@@ -7,10 +7,9 @@ terraform {
       version = ">= 6.0"
     }
     vercel = {
-      # 4.x+ reworked the project schema (protection_bypass_for_automation);
-      # widen this only after testing against the new major.
+      # Tested with 3.17 and 4.8; Node 24 requires a 4.x provider.
       source  = "vercel/vercel"
-      version = ">= 3.0, < 4.0"
+      version = ">= 3.0, < 5.0"
     }
   }
 }
@@ -21,12 +20,13 @@ resource "vercel_project" "this" {
   framework      = var.framework
   git_lfs        = var.git_lfs
   root_directory = var.root_directory
+  node_version   = var.node_version
 
-  git_repository = {
+  git_repository = var.connect_git_repository ? {
     type              = "github"
     repo              = var.github_repo
     production_branch = var.production_branch
-  }
+  } : null
 
   git_comments = var.git_comments
 

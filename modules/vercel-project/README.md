@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "auth_secret" {
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.6.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.8.2"
 
   project_name      = "myproj-dev"
   production_branch = "dev"
@@ -107,6 +107,22 @@ before every deploy stops deploying entirely.
 
 ## Providers
 
-`hashicorp/aws >= 6.0`, `vercel/vercel >= 3.0, < 4.0` (4.x+ reworked the
-project schema). The root module pins exact versions; repos still on vercel
-provider 1.x must upgrade before adopting.
+`hashicorp/aws >= 6.0`, `vercel/vercel >= 3.0, < 5.0`. Compatibility is
+tested with Vercel 3.17.0 and 4.8.2; Node 24 requires 4.x. The consuming root
+module owns the provider lockfile.
+
+## CLI-only project creation
+
+Set `connect_git_repository = false` when GitHub Actions uploads the checked-out
+source through the Vercel CLI. Terraform then creates the project without a
+GitHub link, so bootstrap does not require Vercel GitHub App access. The default
+is `true` for compatibility. Existing links remain ignored by lifecycle; this
+option does not unlink an existing project.
+
+Set `node_version = "24.x"` to pin the Vercel runtime to the Node version used
+by the application and CI. The default is null for compatibility.
+
+Node 24 requires Vercel provider 4.x. The module also supports provider 3.x
+for existing callers; test that compatibility with
+`terraform test -filter=tests/vercel-project.tftest.hcl`. The separate
+`tests/node24.tftest.hcl` exercises the 4.x Node 24 path.

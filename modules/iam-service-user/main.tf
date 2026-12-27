@@ -37,7 +37,8 @@ resource "aws_iam_user_policy_attachment" "this" {
 }
 
 resource "aws_iam_access_key" "this" {
-  user = aws_iam_user.this.name
+  user   = aws_iam_user.this.name
+  status = var.access_key_status
 }
 
 # Optional pull-based handoff. The value follows the AWS credential_process
