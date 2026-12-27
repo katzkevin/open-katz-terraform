@@ -11,7 +11,8 @@ terraform {
 
 # Static-credential IAM user for contexts that cannot assume roles: cloud
 # coding agents (Codex Cloud), local Bedrock development, etc. The policy is
-# written by the caller; this module owns the user/key/SSM plumbing.
+# written by the caller; this module owns the user, access key, and optional
+# encrypted credential handoff.
 
 resource "aws_iam_policy" "this" {
   name        = coalesce(var.policy_name, "${var.user_name}-policy")
@@ -39,9 +40,26 @@ resource "aws_iam_access_key" "this" {
   user = aws_iam_user.this.name
 }
 
-# Optional handoff: publish the key pair to SSM so bootstrap scripts can fetch
-# credentials without a human copying secrets around. The key ID is a plain
-# String (it is not secret on its own); the secret key is a SecureString.
+# Optional pull-based handoff. The value follows the AWS credential_process
+# JSON shape so consumers receive the rotating ID and secret as one encrypted
+# unit instead of coordinating two independently mutable parameters.
+resource "aws_ssm_parameter" "credentials" {
+  count = var.credentials_ssm_parameter != null ? 1 : 0
+
+  name        = var.credentials_ssm_parameter.name
+  description = var.credentials_ssm_parameter.description
+  type        = "SecureString"
+  value = jsonencode({
+    Version         = 1
+    AccessKeyId     = aws_iam_access_key.this.id
+    SecretAccessKey = aws_iam_access_key.this.secret
+  })
+  key_id = var.credentials_ssm_parameter.key_id
+  tags   = var.credentials_ssm_parameter.tags
+}
+
+# Preserve legacy resource addresses until callers switch to the encrypted
+# bundle or direct delivery from the sensitive outputs.
 resource "aws_ssm_parameter" "access_key_id" {
   count = var.access_key_id_ssm_parameter != null ? 1 : 0
 

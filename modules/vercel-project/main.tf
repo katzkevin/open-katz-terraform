@@ -77,7 +77,10 @@ resource "vercel_project_environment_variable" "non_sensitive" {
   sensitive  = false
 }
 
-# Echo project_id back to SSM so CI/CD can `vercel deploy` without GitHub vars.
+# Vercel mints the project ID at create time, so CI cannot know it from git.
+# Echo it to SSM at a caller-chosen path; the deploy job already holds AWS
+# credentials through OIDC and reads it back from there. This is the supported
+# handoff — see the module README for why it is not a GitHub Actions variable.
 resource "aws_ssm_parameter" "vercel_project_id" {
   count = var.project_id_ssm_parameter_name != null ? 1 : 0
 

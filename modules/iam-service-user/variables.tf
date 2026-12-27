@@ -57,8 +57,19 @@ variable "attach_policy" {
   default     = true
 }
 
+variable "credentials_ssm_parameter" {
+  description = "SSM SecureString parameter receiving one AWS credential_process-compatible JSON bundle (null to skip publishing)"
+  type = object({
+    name        = string
+    description = optional(string)
+    key_id      = optional(string)
+    tags        = optional(map(string), {})
+  })
+  default = null
+}
+
 variable "access_key_id_ssm_parameter" {
-  description = "SSM String parameter receiving the access key ID (null to skip publishing)"
+  description = "DEPRECATED: legacy SSM String parameter receiving the access key ID; migrate to credentials_ssm_parameter or direct output delivery"
   type = object({
     name        = string
     description = optional(string)
@@ -68,7 +79,7 @@ variable "access_key_id_ssm_parameter" {
 }
 
 variable "secret_access_key_ssm_parameter" {
-  description = "SSM SecureString parameter receiving the secret access key (null to skip publishing)"
+  description = "DEPRECATED: legacy SSM SecureString parameter receiving only the secret key; migrate to credentials_ssm_parameter or direct output delivery"
   type = object({
     name        = string
     description = optional(string)

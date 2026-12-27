@@ -15,7 +15,7 @@ The project-specific deploy policy is **not** in this module — build the
 
 ```hcl
 module "cicd_role" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/github-oidc-cicd-role?ref=v0.2.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/github-oidc-cicd-role?ref=v0.5.0"
 
   role_name    = "myproj-cicd-role"
   github_repo  = "example-owner/myproj"

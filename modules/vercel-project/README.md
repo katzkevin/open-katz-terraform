@@ -6,7 +6,7 @@
 Vercel project wired the way our repos deploy: GitHub-linked project whose
 production deployments are driven by CI (not the Vercel Git integration),
 custom domains, env vars sourced by the caller (typically from SSM), and the
-project ID echoed back to SSM so CI can `vercel deploy` without GitHub vars.
+project ID exposed as a Terraform output for direct CI configuration.
 
 One module call per environment — dev and prod are separate Vercel projects,
 each treated as "production" within Vercel.
@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "auth_secret" {
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.2.0"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.5.0"
 
   project_name      = "myproj-dev"
   production_branch = "dev"
@@ -44,10 +44,42 @@ module "web" {
   non_sensitive_env_vars = {
     NEXT_PUBLIC_ENVIRONMENT = "dev"
   }
+}
+```
 
+## CI project-ID handoff
+
+Vercel assigns the project ID at create time, so Terraform learns it and the
+deploy job needs it. Set `project_id_ssm_parameter_name` and the module writes
+the ID to that path; the deploy job reads it back:
+
+```hcl
+module "web" {
+  # ...
   project_id_ssm_parameter_name = "/myproj/dev/web/vercel_project_id"
 }
 ```
+
+```yaml
+- name: Fetch deploy configuration
+  run: |
+    VERCEL_PROJECT_ID=$(aws ssm get-parameter \
+      --name /myproj/dev/web/vercel_project_id \
+      --query 'Parameter.Value' --output text)
+    echo "VERCEL_PROJECT_ID=$VERCEL_PROJECT_ID" >> "$GITHUB_ENV"
+```
+
+The job already assumes an AWS role through OIDC for the rest of its work, so
+this needs no additional credential. Terraform is the only writer.
+
+Do not write the ID into a GitHub Actions variable instead. GitHub has no OIDC
+equivalent for this and its built-in `GITHUB_TOKEN` has no `variables`
+permission scope, so Terraform would need a personal access token — which has
+to be stored in SSM anyway, and which expires. Once such a resource is in
+state, an expired token fails `terraform plan`, and a workflow that plans
+before every deploy stops deploying entirely.
+
+`project_id` remains exported for callers that consume it inside Terraform.
 
 ## Notes
 
@@ -59,7 +91,8 @@ module "web" {
 - `git_comments = null` leaves Vercel defaults alone. Set both nested values
   to `false` to suppress Vercel commit and pull-request comments while keeping
   GitHub deployment/status behavior unchanged.
-- Migrating from an inline `aws_ssm_parameter` without `count`, add this block to the calling root.
+- When adopting `aws_ssm_parameter.vercel_project_id` from an inline
+  `aws_ssm_parameter` without `count`, add this block to the calling root.
 
   ```hcl
   moved {

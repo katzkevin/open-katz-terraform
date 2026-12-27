@@ -26,8 +26,13 @@ output "secret_access_key" {
   sensitive   = true
 }
 
+output "credentials_ssm_parameter_name" {
+  description = "SSM SecureString parameter containing the credential bundle (null when publishing is disabled)"
+  value       = var.credentials_ssm_parameter != null ? aws_ssm_parameter.credentials[0].name : null
+}
+
 output "credentials_ssm_parameters" {
-  description = "SSM parameter names holding the published credentials (entries null when publishing is disabled)"
+  description = "DEPRECATED: legacy split SSM parameter names (entries null when publishing is disabled)"
   value = {
     access_key_id     = var.access_key_id_ssm_parameter != null ? aws_ssm_parameter.access_key_id[0].name : null
     secret_access_key = var.secret_access_key_ssm_parameter != null ? aws_ssm_parameter.secret_access_key[0].name : null
