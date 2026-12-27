@@ -36,7 +36,12 @@ resource "vercel_project" "this" {
     deployment_type = var.vercel_authentication_deployment_type
   }
 
-  protection_bypass_for_automation = var.protection_bypass_for_automation
+  # Pass null (not false) when disabled: the Vercel API/provider errors with
+  # `not_found - The specified automation bypass does not exist` if you send
+  # `false` to a project that never had a bypass. null leaves it unmanaged,
+  # which is the intended "no bypass" state. (`terraform plan` can't catch this
+  # — the error only surfaces at apply, when the provider calls the API.)
+  protection_bypass_for_automation = var.protection_bypass_for_automation ? true : null
 
   lifecycle {
     # The repo link is established once; re-linking on every apply churns.

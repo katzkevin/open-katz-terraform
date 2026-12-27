@@ -17,7 +17,7 @@ keys scoped and centrally inventoried.
 
 ```hcl
 module "codex_user" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.1.1"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.2.0"
 
   user_name   = "myproj-dev-codex-user"
   path        = "/myproj/dev/"
