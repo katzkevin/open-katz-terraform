@@ -1,0 +1,83 @@
+# PUBLIC REPOSITORY — Synthetic examples only. Never commit secrets, private identifiers, customer data, logs, plans or state.
+terraform {
+  required_version = ">= 1.13"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.0"
+    }
+    vercel = {
+      # 4.x+ reworked the project schema (protection_bypass_for_automation);
+      # widen this only after testing against the new major.
+      source  = "vercel/vercel"
+      version = ">= 3.0, < 4.0"
+    }
+  }
+}
+
+resource "vercel_project" "this" {
+  name           = var.project_name
+  team_id        = var.vercel_team_id
+  framework      = var.framework
+  git_lfs        = var.git_lfs
+  root_directory = var.root_directory
+
+  git_repository = {
+    type              = "github"
+    repo              = var.github_repo
+    production_branch = var.production_branch
+  }
+
+  git_comments = var.git_comments
+
+  ignore_command = var.ignore_command
+
+  vercel_authentication = {
+    deployment_type = var.vercel_authentication_deployment_type
+  }
+
+  protection_bypass_for_automation = var.protection_bypass_for_automation
+
+  lifecycle {
+    # The repo link is established once; re-linking on every apply churns.
+    ignore_changes = [git_repository]
+  }
+}
+
+resource "vercel_project_domain" "custom" {
+  for_each = var.custom_domains
+
+  project_id = vercel_project.this.id
+  team_id    = var.vercel_team_id
+  domain     = each.value
+}
+
+resource "vercel_project_environment_variable" "this" {
+  for_each   = var.sensitive_env_vars
+  project_id = vercel_project.this.id
+  team_id    = var.vercel_team_id
+  target     = var.env_var_targets
+  key        = each.key
+  value      = each.value
+  sensitive  = true
+}
+
+resource "vercel_project_environment_variable" "non_sensitive" {
+  for_each   = var.non_sensitive_env_vars
+  project_id = vercel_project.this.id
+  team_id    = var.vercel_team_id
+  target     = var.env_var_targets
+  key        = each.key
+  value      = each.value
+  sensitive  = false
+}
+
+# Echo project_id back to SSM so CI/CD can `vercel deploy` without GitHub vars.
+resource "aws_ssm_parameter" "vercel_project_id" {
+  count = var.project_id_ssm_parameter_name != null ? 1 : 0
+
+  name        = var.project_id_ssm_parameter_name
+  type        = "String"
+  value       = vercel_project.this.id
+  description = coalesce(var.project_id_ssm_parameter_description, "Vercel project ID for ${var.project_name} (managed by terraform)")
+}
