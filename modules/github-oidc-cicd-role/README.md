@@ -9,13 +9,14 @@ list of refs, plus managed-policy attachments and an optional inline policy.
 
 The project-specific deploy policy is **not** in this module — build the
 `aws_iam_policy_document` next to the resources it grants access to and pass
-`inline_policy_json` in. The shared part is the OIDC trust mechanics.
+`inline_policy_json` in. The shared parts are the OIDC trust mechanics and,
+through `deploy_access`, the permissions every Terraform-and-deploy role needs.
 
 ## Usage
 
 ```hcl
 module "cicd_role" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/github-oidc-cicd-role?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/github-oidc-cicd-role?ref=v0.9.0"
 
   role_name    = "myproj-cicd-role"
   github_repo  = "example-owner/myproj"
@@ -25,6 +26,31 @@ module "cicd_role" {
   inline_policy_json  = data.aws_iam_policy_document.cicd.json
 }
 ```
+
+## Base deploy permissions
+
+Set `deploy_access` for a role that runs `terraform apply` and deploys. It adds
+a second inline policy, `<role_name>-deploy-access`, granting read and write on
+the project's SSM parameters, read on named shared parameters, KMS use through
+SSM, and the project's Terraform state. `inline_policy_json` then holds only
+what is specific to the project.
+
+```hcl
+module "cicd_role" {
+  # ...
+  deploy_access = {
+    ssm_parameter_prefixes = ["/myproj"]
+    shared_ssm_parameters  = ["/example/shared/vercel_api_token"]
+    state_bucket_name      = "terraform-state-123456789012"
+    state_key_prefixes     = ["projects/myproj/environments/prod"]
+    state_kms_key_arn      = "arn:aws:kms:us-east-2:123456789012:key/..."
+  }
+}
+```
+
+Keep the role in a root the role cannot apply, and leave that root's state
+prefix out of `state_key_prefixes`, so a workflow cannot widen its own access.
+State locking through DynamoDB is not covered; add it in `inline_policy_json`.
 
 ## Notes
 

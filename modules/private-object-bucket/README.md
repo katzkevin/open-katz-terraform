@@ -20,7 +20,7 @@ through their own least-privilege identity policies.
 
 ```hcl
 module "private_sources" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/private-object-bucket?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/private-object-bucket?ref=v0.9.0"
 
   bucket_name = "example-dev-123456789012-private-sources"
   tags = {

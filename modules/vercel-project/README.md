@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "auth_secret" {
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.9.0"
 
   project_name      = "myproj-dev"
   production_branch = "dev"

@@ -66,3 +66,38 @@ variable "inline_policy_name" {
   type        = string
   default     = null
 }
+
+variable "deploy_access" {
+  description = <<-EOT
+    Base permissions for a role that runs `terraform apply` and deploys from
+    GitHub Actions (null to skip). Grants: read and write on SSM parameters
+    under `ssm_parameter_prefixes`, read on `shared_ssm_parameters`, KMS use
+    through SSM, and Terraform state under `state_key_prefixes` in
+    `state_bucket_name`. Add project-specific permissions with
+    `inline_policy_json`.
+  EOT
+  type = object({
+    ssm_parameter_prefixes = list(string)
+    shared_ssm_parameters  = optional(list(string), [])
+    state_bucket_name      = string
+    state_key_prefixes     = list(string)
+    state_kms_key_arn      = optional(string)
+  })
+  default = null
+
+  validation {
+    condition = var.deploy_access == null ? true : length(var.deploy_access.ssm_parameter_prefixes) > 0 && alltrue([
+      for path in concat(var.deploy_access.ssm_parameter_prefixes, var.deploy_access.shared_ssm_parameters) :
+      startswith(path, "/") && !endswith(path, "/")
+    ])
+    error_message = "ssm_parameter_prefixes must not be empty. SSM prefixes and parameter names must start with \"/\" and must not end with \"/\"."
+  }
+
+  validation {
+    condition = var.deploy_access == null ? true : length(var.deploy_access.state_key_prefixes) > 0 && alltrue([
+      for prefix in var.deploy_access.state_key_prefixes :
+      !startswith(prefix, "/") && !endswith(prefix, "/")
+    ])
+    error_message = "state_key_prefixes must not be empty, and prefixes must not start or end with \"/\"."
+  }
+}

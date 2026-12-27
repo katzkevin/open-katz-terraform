@@ -22,7 +22,7 @@ drift from the secret half of the same credential.
 
 ```hcl
 module "codex_user" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.9.0"
 
   user_name   = "myproj-dev-codex-user"
   path        = "/myproj/dev/"
@@ -61,14 +61,14 @@ this module with `vercel-project`:
 
 ```hcl
 module "runtime_user" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/iam-service-user?ref=v0.9.0"
 
   user_name   = "myproj-dev-runtime"
   policy_json = jsonencode(local.runtime_policy)
 }
 
 module "web" {
-  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.8.2"
+  source = "git::https://github.com/katzkevin/open-katz-terraform.git//modules/vercel-project?ref=v0.9.0"
 
   # ...project inputs...
   sensitive_env_vars = {
